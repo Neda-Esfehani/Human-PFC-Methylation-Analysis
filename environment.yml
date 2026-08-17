@@ -1,0 +1,32 @@
+name: gtm-methylation
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - scipy
+  - xarray
+  - h5netcdf
+  - netcdf4
+  - pyyaml
+  - matplotlib
+  - seaborn
+  - statsmodels
+  - r-base=4.5
+  - r-yaml
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-ggplot2
+  - r-scales
+  - r-patchwork
+  - bioconductor-limma
+  - bioconductor-singlecellexperiment
+  - bioconductor-summarizedexperiment
+  - bioconductor-s4vectors
+  - bioconductor-matrixgenerics
+  # SpaTM is not currently distributed through Conda. Install the exact
+  # version used for the analysis separately and record it with sessionInfo().
+

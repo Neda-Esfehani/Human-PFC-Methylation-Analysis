@@ -1,0 +1,10 @@
+results/*
+!results/.gitkeep
+logs/*
+!logs/.gitkeep
+**/__pycache__/
+*.py[cod]
+*.RData
+*.Rhistory
+.DS_Store
+

@@ -1,0 +1,161 @@
+project:
+  root: "/home/nedae/scratch/Thesis"
+  results_dir: "/home/nedae/scratch/Thesis/results"
+  seed: 42
+
+reference:
+  genome_build: "hg38"
+  mcds_file: "/home/nedae/scratch/gtm_results/May2026/GSE130711_HCGN_HCHN_chrom100k.mcds"
+  cell_labels_csv: "/home/nedae/scratch/gtm_results/May2026/cluster-labels-with-class.csv"
+  cell_id_column: "Cell ID"
+  cell_type_column: "MajorClass"
+  feature_set: "chrom100k"
+  methylation_context: "HCGN"
+  cell_types: ["Exc", "Inh", "Astro", "Oligo", "Micro"]
+  min_cell_total_signal: 100
+  min_cells_per_type: 20
+  min_feature_coverage: 3
+  min_cells_per_feature: 50
+  initial_feature_cap: 30000
+  binary_threshold: 0.40
+  top_features_per_cell_type: 500
+  feature_selection_min_cells: 10
+  channel_policy:
+    Exc: ["hypo", "meth"]
+    Inh: ["hypo", "meth"]
+    Astro: ["hypo", "meth"]
+    Oligo: ["hypo", "meth"]
+    Micro: ["hypo", "meth"]
+
+training:
+  topics_per_cell_type: 1
+  balanced_guidance: true
+  max_iterations: 100
+  burnin: 1
+  convergence_threshold: 1.0e-8
+  random_gamma: true
+  zero_gamma: false
+  threads: 8
+
+external_validation:
+  mcds_file: "/home/nedae/scratch/gtm_results/May2026/snmC-seq_and_snmC-seq2.GEO.mcds"
+  cell_labels_csv: "/home/nedae/scratch/gtm_results/May2026/cluster-labels.csv"
+  cell_id_column: "Cell ID"
+  cell_type_column: "MajorType"
+  methylation_context: "HCGN"
+  donor_by_age_token:
+    58yr: "NDARKD326LNK"
+    25yr: "NDARKJ183CYT"
+  exclude_labels: ["Outlier"]
+  mixtures: 200
+  cells_per_mixture: 500
+  minimum_cells_per_type: 5
+  dirichlet_alpha: 1.0
+  seed: 20260730
+  minimum_cell_bin_coverage: 3
+  bulk_percentile: 40
+  minimum_bulk_bin_coverage: 10
+
+validation:
+  folds: 5
+  mixtures_per_fold: 40
+  cells_per_mixture: 500
+  minimum_cells_per_type: 5
+  dirichlet_alpha: 1.0
+  inference_iterations: 100
+  inference_threads: 4
+  infergex_alpha_candidates: [0.1, 1.0, 10.0]
+  bulk_percentile: 40
+  minimum_bin_coverage: 10
+
+bulk:
+  raw_cytosines_dir: "/home/nedae/scratch/gtm_results/May2026/cytosines"
+  raw_methylated_dir: "/home/nedae/scratch/gtm_results/May2026/c-meth"
+  raw_coverage_dir: "/home/nedae/scratch/gtm_results/May2026/c-total"
+  source_cache_dir: "/home/nedae/scratch/Thesis/results/04_bulk/raw_cache"
+  source_feature_alignment_tsv: "/home/nedae/scratch/Thesis/results/01_reference/selected/features_bin_only.tsv"
+  sample_metadata_csv: "/home/nedae/scratch/gtm_results/May2026/bulk_sample_metadata_clean.csv"
+  sample_id_column: "sample_id"
+  expected_samples_after_exclusion: 27
+  chunk_size: 1000000
+  percentile: 40
+  minimum_bin_coverage: 10
+  infergex_iterations: 150
+  exclude_chromosomes: ["chrY"]
+  exclude_sample_ids: ["S-281", "5387"]
+
+developmental_proportions:
+  age_column: "age"
+  sex_column: "sex"
+  repository_column: "repository"
+  zero_replacement: 1.0e-6
+  robust_outlier_z: 3.5
+  permutations: 10000
+  seed: 20260803
+
+reconstruction:
+  age_column: "age"
+  sex_column: "sex"
+  repository_column: "repository"
+  developmental_stage_column: "dev_stage"
+  minimum_nonzero_samples: 5
+  minimum_feature_sd: 0.01
+  top_features_per_cell_type: 100
+  trajectory_features_per_cell_type: 2
+  heatmap_features_per_direction: 20
+  theta_floor: 1.0e-15
+  primary_feature_space: "exact_channel_features"
+
+direct_bulk_validation:
+  top_features_per_cell_type: 100
+  minimum_region_coverage: 20
+  primary_fdr: 0.10
+  maximum_boxplot_regions: 30
+
+mdd:
+  diagnosis_source_column: "cause_of_death"
+  case_values: ["Suicide"]
+  case_label: "MDD"
+  control_label: "Control"
+  minimum_nonzero_samples: 5
+  minimum_feature_sd: 0.01
+  primary_fdr: 0.10
+  sensitivity_minimum_age: 14
+
+hormone:
+  external_cpg_genome_build: "hg38"
+  receptor_peak_genome_build: "UNVERIFIED"
+  allow_unverified_genome_builds: false
+  genome_fasta: "/cvmfs/ref.mugqic/genomes/species/Homo_sapiens.GRCh38/genome/Homo_sapiens.GRCh38.fa"
+  motif_dir: "/home/nedae/scratch/Thesis/resources/jaspar_hormone_receptors"
+  top_reconstructed_features_per_cell_type: 100
+  motif_relative_score: 0.85
+  motif_pseudocount: 0.8
+  motif_cpg_max_distance: 500
+  motif_dmr_max_distance: 0
+  motif_window_size: 2000
+  minimum_window_coverage: 20
+  maximum_trajectory_candidates_per_group: 2
+  primary_fdr: 0.10
+  control_seed: 20260617
+  control_search_trials: 10000
+  control_eligible_pool_size: 8
+  control_maximum_n_fraction: 0.10
+  hormones:
+    - "Testosterone"
+    - "DHEA"
+    - "Cortisol"
+    - "Estradiol"
+    - "Estrone"
+    - "Progesterone"
+  external_cpg_files:
+    M: "/home/nedae/scratch/gtm_results/May2026/110526/bulk/snm3c_bidir_perct500_p40_from_50526/hormone_overlap/CpG_M_AgeDMR_nominal_significant_hormone_related_CpGs_24Apr2026(with_annotation).csv"
+    F: "/home/nedae/scratch/gtm_results/May2026/110526/bulk/snm3c_bidir_perct500_p40_from_50526/hormone_overlap/CpG_F_AgeDMR_nominal_significant_hormone_related_CpGs_24Apr2026(CpG_F_AgeDMR_Trajectory_CpGbeta).csv"
+  receptor_peak_dir: "/home/nedae/scratch/gtm_results/May2026/110526/bulk/snm3c_bidir_perct500_p40_from_50526/hormone_overlap/receptor_peaks"
+  receptor_map:
+    Testosterone: ["AR"]
+    DHEA: ["AR"]
+    Cortisol: ["NR3C1"]
+    Estradiol: ["ESR1", "ESR2"]
+    Estrone: ["ESR1", "ESR2"]
+    Progesterone: ["PGR"]
