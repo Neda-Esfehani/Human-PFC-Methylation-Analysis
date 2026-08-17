@@ -11,10 +11,6 @@ The code is deliberately staged. This repository includes only the analysis
 scripts used for the thesis workflow; figure-rendering scripts and earlier
 development drafts are not included.
 
-The complete manuscript-style Materials and Methods and Results text for the
-final analysis is provided in
-[MANUSCRIPT_MATERIALS_METHODS_RESULTS.md](docs/MANUSCRIPT_MATERIALS_METHODS_RESULTS.md).
-
 ## Analysis order
 
 | Stage | Script | Main output |
@@ -30,12 +26,6 @@ final analysis is provided in
 | 11 | `11_analyze_reconstructed_trajectories.R` | Direction-specific `__meth`/`__hypo` developmental candidates |
 | 12-13 | `12_prepare_direct_bulk_validation.py`; `13_analyze_direct_bulk_validation.R` | Direct-bulk analysis of reconstructed developmental hits |
 | 14-15 | `14_prepare_hormone_motif_validation.py`; `15_analyze_hormone_motif_validation.R` | Receptor-motif and external hormone-DMR validation in direct bulk methylation |
-
-See [PIPELINE_REFERENCE.md](docs/PIPELINE_REFERENCE.md) for every input and
-output contract. The manuscript-ready methods are in
-[MATERIALS_AND_METHODS.md](docs/MATERIALS_AND_METHODS.md), and the fixed-model
-external results are summarized in
-[EXTERNAL_VALIDATION_REPORT.md](docs/EXTERNAL_VALIDATION_REPORT.md).
 
 ## Configuration
 
