@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
   if (is.null(value)) fallback else value
 }
 
-# Shared publication palette. Keep this named mapping fixed across every plot.
+# Shared cell-type colors used for consistent result tables and downstream use.
 CELL_TYPE_DISPLAY_ORDER <- c("Exc", "Inh", "Oligo", "Astro", "Micro")
 CELL_TYPE_PALETTE <- c(
   Exc = "#4C72B0",

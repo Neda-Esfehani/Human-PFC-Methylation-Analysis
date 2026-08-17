@@ -7,37 +7,29 @@ proportions in bulk methylation samples, reconstruct cell-type-associated
 feature profiles, and prioritize developmental regions for hormone-receptor
 motif validation in direct bulk CpG methylation.
 
-The code is deliberately staged. Statistical scripts write tables and serialized
-objects; paired plotting scripts only read those outputs and create figures.
-Only the root-level numbered scripts listed below are canonical. An earlier
-draft already present in this directory was preserved; see
-[PUBLICATION_MANIFEST.md](docs/PUBLICATION_MANIFEST.md) before packaging a
-public release.
+The code is deliberately staged. This repository includes only the analysis
+scripts used for the thesis workflow; figure-rendering scripts and earlier
+development drafts are not included.
 
-A focused, result-free description of model training, internal proportion
-validation, and donor-independent external validation is provided in
-[METHODS_STEPS_1_TO_3.md](docs/METHODS_STEPS_1_TO_3.md).
 The complete manuscript-style Materials and Methods and Results text for the
-final eight-step analysis is provided in
+final analysis is provided in
 [MANUSCRIPT_MATERIALS_METHODS_RESULTS.md](docs/MANUSCRIPT_MATERIALS_METHODS_RESULTS.md).
 
 ## Analysis order
 
-| Stage | Analysis script | Figure script | Main output |
-|---|---|---|---|
-| 1 | `01_extract_reference.py` | - | Bidirectionally encoded single-cell matrix |
-| 2 | `02_select_features.py` | - | Cell-type-discriminative feature union |
-| 3 | `03_cross_validate_gtm.R` | `03_plot_cross_validation.R` | Held-out proportion recovery |
-| 4 | `04_train_final_gtm.R` | `04_plot_training_convergence.R` | Final GTM topic-feature matrix and ELBO trace |
-| 5a | `05_prepare_external_reference.py`; `05_validate_external_pseudobulks.R` | `05_plot_external_validation.R` | Unseen-donor snmC-seq proportion validation |
-| 7a | `07_prepare_bulk_counts.py` | - | CpG count cache for 27 retained bulk samples |
-| 7b | `07_encode_bulk.py` | - | Real-bulk bidirectional feature matrix |
-| 8 | `08_estimate_bulk_proportions.R` | `08_plot_bulk_proportions.R` | Real-bulk cell-type proportions |
-| 10 | `10_reconstruct_celltype_profiles.R` | - | inferGEx gamma-based feature-by-cell-type profiles |
-| 11 | `11_analyze_reconstructed_trajectories.R` | `11_plot_reconstructed_trajectories.R` | Direction-specific `__meth`/`__hypo` developmental candidates; collapsed bins are sensitivity-only |
-| 12-13 | `12_prepare_direct_bulk_validation.py`; `13_analyze_direct_bulk_validation.R` | `13_plot_direct_bulk_validation.R` | Direct-bulk sensitivity analysis of reconstructed developmental hits |
-| 14-15 | `14_prepare_hormone_motif_validation.py`; `15_analyze_hormone_motif_validation.R` | `15_plot_hormone_motif_validation.R` | Receptor-motif and external hormone-DMR validation in direct bulk methylation |
-| 9 (supplementary branch) | `09_analyze_developmental_proportions.R` | `09_plot_developmental_proportions.R` | Age- and sex-associated compositional analyses |
+| Stage | Script | Main output |
+|---|---|---|
+| 1 | `01_extract_reference.py` | Bidirectionally encoded single-cell matrix |
+| 2 | `02_select_features.py` | Cell-type-discriminative feature union |
+| 3 | `03_cross_validate_gtm.R` | Held-out proportion recovery |
+| 4 | `04_train_final_gtm.R`; `04_extract_training_trace.py` | Final GTM topic-feature matrix and ELBO trace |
+| 5 | `05_prepare_external_reference.py`; `05_validate_external_pseudobulks.R` | Unseen-donor snmC-seq proportion validation |
+| 7 | `07_prepare_bulk_counts.py`; `07_encode_bulk.py` | Real-bulk CpG count cache and bidirectional feature matrix |
+| 8 | `08_estimate_bulk_proportions.R` | Real-bulk cell-type proportions |
+| 10 | `10_reconstruct_celltype_profiles.R` | inferGEx gamma-based feature-by-cell-type profiles |
+| 11 | `11_analyze_reconstructed_trajectories.R` | Direction-specific `__meth`/`__hypo` developmental candidates |
+| 12-13 | `12_prepare_direct_bulk_validation.py`; `13_analyze_direct_bulk_validation.R` | Direct-bulk analysis of reconstructed developmental hits |
+| 14-15 | `14_prepare_hormone_motif_validation.py`; `15_analyze_hormone_motif_validation.R` | Receptor-motif and external hormone-DMR validation in direct bulk methylation |
 
 See [PIPELINE_REFERENCE.md](docs/PIPELINE_REFERENCE.md) for every input and
 output contract. The manuscript-ready methods are in
@@ -51,10 +43,8 @@ All paths, thresholds, model settings, phenotype definitions, and external
 resources are declared in [pipeline.yaml](config/pipeline.yaml). No analysis
 script contains a run-specific data path.
 
-Earlier reconstruction-dependent MDD and hormone scripts remain available for
-provenance but are not called by the canonical runner or included in the
-publication source list. The cleaned workflow includes reconstruction and a
-focused hormone-motif validation branch; MDD analysis remains excluded.
+Earlier reconstruction-dependent MDD scripts, plotting scripts, and draft
+workflow folders are excluded from this release.
 
 ## Running
 
@@ -90,18 +80,10 @@ After that job succeeds, encode and estimate the proportions with:
 sbatch scripts/08_bulk_proportions.sbatch
 ```
 
-Run inferGEx reconstruction, reconstructed-feature testing, and trajectory
-figures with:
+Run inferGEx reconstruction and reconstructed-feature testing with:
 
 ```bash
 sbatch scripts/10_reconstruction_and_trajectories.sbatch
-```
-
-The developmental proportion analysis is a supplementary branch and can be
-run independently with:
-
-```bash
-sbatch scripts/09_developmental_proportions.sbatch
 ```
 
 After confirming the genome assembly of the external hormone-CpG files and
@@ -119,13 +101,6 @@ bash scripts/run_pipeline.sh config/pipeline.yaml
 
 Results are written under `results/`; source data are never copied into the
 repository. Each major model stage records a JSON summary and R `sessionInfo()`.
-
-Create a source-only publication archive, excluding the preserved legacy draft
-and all generated results, with:
-
-```bash
-bash scripts/package_publication_release.sh
-```
 
 ## Interpretation boundary
 

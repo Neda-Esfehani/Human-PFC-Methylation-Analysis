@@ -15,4 +15,3 @@ CONFIG="$ROOT/config/pipeline.yaml"
 
 python3 "$ROOT/scripts/07_encode_bulk.py" --config "$CONFIG"
 Rscript "$ROOT/scripts/08_estimate_bulk_proportions.R" --config "$CONFIG"
-Rscript "$ROOT/scripts/08_plot_bulk_proportions.R" --config "$CONFIG"

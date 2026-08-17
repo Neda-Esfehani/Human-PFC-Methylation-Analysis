@@ -15,4 +15,3 @@ CONFIG="$ROOT/config/pipeline.yaml"
 
 python3 "$ROOT/scripts/12_prepare_direct_bulk_validation.py" --config "$CONFIG"
 Rscript "$ROOT/scripts/13_analyze_direct_bulk_validation.R" --config "$CONFIG"
-Rscript "$ROOT/scripts/13_plot_direct_bulk_validation.R" --config "$CONFIG"

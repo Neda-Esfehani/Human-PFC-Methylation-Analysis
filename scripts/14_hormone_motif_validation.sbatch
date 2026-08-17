@@ -15,4 +15,3 @@ CONFIG="$ROOT/config/pipeline.yaml"
 
 python3 "$ROOT/scripts/14_prepare_hormone_motif_validation.py" --config "$CONFIG"
 Rscript "$ROOT/scripts/15_analyze_hormone_motif_validation.R" --config "$CONFIG"
-Rscript "$ROOT/scripts/15_plot_hormone_motif_validation.R" --config "$CONFIG"
