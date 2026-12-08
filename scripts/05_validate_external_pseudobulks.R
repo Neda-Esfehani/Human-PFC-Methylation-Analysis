@@ -154,6 +154,10 @@ encoded_mixtures <- matrix(
   dimnames = list(feature_names, paste0("external_mix", seq_len(n_mixtures)))
 )
 production_counts <- encoded_mixtures
+production_methylation <- matrix(
+  NA_real_, nrow(raw_mc), n_mixtures,
+  dimnames = list(rownames(raw_mc), colnames(encoded_mixtures))
+)
 true_fraction <- matrix(
   0, n_mixtures, length(cell_types),
   dimnames = list(colnames(encoded_mixtures), cell_types)
@@ -190,22 +194,28 @@ for (mixture in seq_len(n_mixtures)) {
   valid <- mixture_cov >= as.numeric(settings$minimum_bulk_bin_coverage)
   methylation <- rep(NA_real_, length(mixture_cov))
   methylation[valid] <- mixture_mc[valid] / mixture_cov[valid]
-  hypo_score <- 1 - methylation
-  meth_score <- methylation
-  quantile_probability <- 1 - as.numeric(settings$bulk_percentile) / 100
-  hypo_threshold <- quantile(
-    hypo_score[valid], quantile_probability, na.rm = TRUE, names = FALSE
-  )
-  meth_threshold <- quantile(
-    meth_score[valid], quantile_probability, na.rm = TRUE, names = FALSE
-  )
-  production_counts[, mixture] <- ifelse(
-    feature_channels == "hypo",
-    as.integer(valid[feature_to_raw] &
-      hypo_score[feature_to_raw] >= hypo_threshold),
-    as.integer(valid[feature_to_raw] &
-      meth_score[feature_to_raw] >= meth_threshold)
-  )
+  production_methylation[, mixture] <- methylation
+  if (identical(config$encoding$bulk_mode, "pooled_quantile")) {
+    hypo_threshold <- NA_real_
+    meth_threshold <- NA_real_
+  } else {
+    hypo_score <- 1 - methylation
+    meth_score <- methylation
+    quantile_probability <- 1 - as.numeric(settings$bulk_percentile) / 100
+    hypo_threshold <- quantile(
+      hypo_score[valid], quantile_probability, na.rm = TRUE, names = FALSE
+    )
+    meth_threshold <- quantile(
+      meth_score[valid], quantile_probability, na.rm = TRUE, names = FALSE
+    )
+    production_counts[, mixture] <- ifelse(
+      feature_channels == "hypo",
+      as.integer(valid[feature_to_raw] &
+        hypo_score[feature_to_raw] >= hypo_threshold),
+      as.integer(valid[feature_to_raw] &
+        meth_score[feature_to_raw] >= meth_threshold)
+    )
+  }
   mixture_design[[mixture]] <- data.table(
     mixture_id = colnames(encoded_mixtures)[mixture],
     cell_type = cell_types,
@@ -213,6 +223,43 @@ for (mixture in seq_len(n_mixtures)) {
     true_fraction = as.numeric(true_fraction[mixture, ]),
     hypo_threshold = hypo_threshold,
     meth_threshold = meth_threshold
+  )
+}
+
+if (identical(config$encoding$bulk_mode, "pooled_quantile")) {
+  pooled_beta <- as.numeric(production_methylation)
+  pooled_beta <- pooled_beta[is.finite(pooled_beta)]
+  if (!length(pooled_beta)) stop("No valid external pseudobulk beta values")
+  hypo_beta_threshold <- quantile(
+    pooled_beta,
+    as.numeric(settings$bulk_percentile) / 100,
+    na.rm = TRUE,
+    names = FALSE
+  )
+  meth_beta_threshold <- quantile(
+    pooled_beta,
+    1 - as.numeric(settings$bulk_percentile) / 100,
+    na.rm = TRUE,
+    names = FALSE
+  )
+  for (mixture in seq_len(n_mixtures)) {
+    methylation <- production_methylation[, mixture]
+    valid <- is.finite(methylation)
+    production_counts[, mixture] <- ifelse(
+      feature_channels == "hypo",
+      as.integer(valid[feature_to_raw] &
+        methylation[feature_to_raw] <= hypo_beta_threshold),
+      as.integer(valid[feature_to_raw] &
+        methylation[feature_to_raw] >= meth_beta_threshold)
+    )
+    mixture_design[[mixture]][, `:=`(
+      hypo_threshold = hypo_beta_threshold,
+      meth_threshold = meth_beta_threshold
+    )]
+  }
+  message_time(
+    "External pooled beta thresholds: hypo <= %.6f, meth >= %.6f",
+    hypo_beta_threshold, meth_beta_threshold
   )
 }
 fwrite(rbindlist(mixture_design), file.path(output_dir, "mixture_design.tsv"), sep = "\t")

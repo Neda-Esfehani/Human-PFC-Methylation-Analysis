@@ -15,3 +15,4 @@ CONFIG="$ROOT/config/pipeline.yaml"
 
 Rscript "$ROOT/scripts/10_reconstruct_celltype_profiles.R" --config "$CONFIG"
 Rscript "$ROOT/scripts/11_analyze_reconstructed_trajectories.R" --config "$CONFIG"
+Rscript "$ROOT/scripts/11_plot_reconstructed_trajectories.R" --config "$CONFIG"

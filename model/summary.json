@@ -1,0 +1,22 @@
+{
+  "config": "config/pipeline.yaml",
+  "n_cells": 4234,
+  "n_features": 1607,
+  "n_topics": 5,
+  "topic_names": ["Exc", "Oligo", "Inh", "Astro", "Micro"],
+  "elapsed_seconds": 30.3166,
+  "effective_features_per_topic": {
+    "Exc": 812.0076,
+    "Oligo": 626.9141,
+    "Inh": 862.242,
+    "Astro": 627.6043,
+    "Micro": 652.9397
+  },
+  "phi_column_sums": {
+    "Exc": 1,
+    "Oligo": 1,
+    "Inh": 1,
+    "Astro": 1,
+    "Micro": 1
+  }
+}

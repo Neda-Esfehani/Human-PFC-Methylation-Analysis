@@ -1,0 +1,13 @@
+{
+  "config": "config/pipeline.yaml",
+  "configured_max_iterations": 100,
+  "final_elbo": -6.86339,
+  "first_iteration": 0,
+  "initial_elbo": -7.16434,
+  "last_iteration": 100,
+  "log_reports_max_iteration_reached": true,
+  "n_recorded_iterations": 101,
+  "stopped_at_configured_maximum": true,
+  "total_elbo_gain": 0.3009500000000003,
+  "training_log": "logs/04_train_final_gtm.log"
+}

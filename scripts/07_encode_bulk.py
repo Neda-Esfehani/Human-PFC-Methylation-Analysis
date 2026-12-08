@@ -23,6 +23,7 @@ def main() -> None:
     args = parser.parse_args()
     config, config_path = load_config(args.config)
     bulk = config["bulk"]
+    encoding = config.get("encoding", {})
     selected_dir = result_path(config, "01_reference", "selected")
     output = result_path(config, "04_bulk", "encoded")
     output.mkdir(parents=True, exist_ok=True)
@@ -108,6 +109,16 @@ def main() -> None:
     channels = selected["channel"].to_numpy()
 
     threshold_rows: list[dict[str, float | str | int]] = []
+    if encoding.get("bulk_mode") == "pooled_quantile":
+        pooled = methylation[np.isfinite(methylation)]
+        if not len(pooled):
+            raise ValueError("No valid bulk methylation fractions for pooled quantiles")
+        hypo_beta_threshold = float(np.quantile(pooled, percentile / 100))
+        meth_beta_threshold = float(np.quantile(pooled, 1 - percentile / 100))
+    else:
+        hypo_beta_threshold = np.nan
+        meth_beta_threshold = np.nan
+
     for sample_index, sample_id in enumerate(samples["sample_id"].astype(str)):
         fraction = methylation[:, sample_index]
         observed = np.isfinite(fraction)
@@ -116,11 +127,17 @@ def main() -> None:
                 {"sample_id": sample_id, "hypo_threshold": np.nan, "meth_threshold": np.nan}
             )
             continue
-        probability = 1 - percentile / 100
-        hypo_threshold = np.quantile(1 - fraction[observed], probability)
-        meth_threshold = np.quantile(fraction[observed], probability)
-        hypo_active = observed & ((1 - fraction) >= hypo_threshold)
-        meth_active = observed & (fraction >= meth_threshold)
+        if encoding.get("bulk_mode") == "pooled_quantile":
+            hypo_active = observed & (fraction <= hypo_beta_threshold)
+            meth_active = observed & (fraction >= meth_beta_threshold)
+            hypo_threshold = hypo_beta_threshold
+            meth_threshold = meth_beta_threshold
+        else:
+            probability = 1 - percentile / 100
+            hypo_threshold = np.quantile(1 - fraction[observed], probability)
+            meth_threshold = np.quantile(fraction[observed], probability)
+            hypo_active = observed & ((1 - fraction) >= hypo_threshold)
+            meth_active = observed & (fraction >= meth_threshold)
         counts[:, sample_index] = np.where(
             channels == "hypo", hypo_active[row_to_local], meth_active[row_to_local]
         )
@@ -153,6 +170,9 @@ def main() -> None:
             "excluded_sample_ids": sorted(excluded),
             "n_features": int(len(selected)),
             "nnz": int(sparse_counts.nnz),
+            "bulk_encoding_mode": encoding.get("bulk_mode", "per_sample_percentile"),
+            "pooled_hypo_beta_threshold": hypo_beta_threshold,
+            "pooled_meth_beta_threshold": meth_beta_threshold,
             "percentile_per_channel": percentile,
             "minimum_bin_coverage": minimum_coverage,
         },

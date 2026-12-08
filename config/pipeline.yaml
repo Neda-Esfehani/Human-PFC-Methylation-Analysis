@@ -1,12 +1,36 @@
+# =============================================================================
+# Pipeline configuration for the human-PFC cell-type-proportion GTM.
+#
+# Before running the pipeline, EDIT the paths marked `/path/to/...` below
+# to match your system. No analysis script contains run-specific paths; all
+# paths are resolved from this file via scripts/lib/config_utils.py.
+#
+# Required dataset locations (download separately):
+#   - Reference MCDS (training):   GEO GSE130711 (hg19 single-nucleus mCG).
+#   - External MCDS (validation):  snmC-seq / snmC-seq2 (GEO).
+#   - Bulk CpG cytosines, counts, coverage (your own cohort).
+#   - JASPAR hormone-receptor PWMs (hormone section only).
+#
+# Note on genome build:
+#   The reference MCDS used for the published model is binned on hg19 100 kb
+#   chromosomes (the `GSE130711_HCGN_HCHN_chrom100k.mcds` built from the
+#   original ALLC release). Bulk CpG inputs were provided in hg38. Downstream
+#   genomic annotation across both spaces requires coordinate alignment and is
+#   not performed by this pipeline.
+# =============================================================================
+
 project:
-  root: "/home/nedae/scratch/Thesis"
-  results_dir: "/home/nedae/scratch/Thesis/results"
+  root: "/path/to/project"
+  results_dir: "/path/to/project/results"
   seed: 42
 
+encoding:
+  bulk_mode: "pooled_quantile"
+
 reference:
-  genome_build: "hg38"
-  mcds_file: "/home/nedae/scratch/gtm_results/May2026/GSE130711_HCGN_HCHN_chrom100k.mcds"
-  cell_labels_csv: "/home/nedae/scratch/gtm_results/May2026/cluster-labels-with-class.csv"
+  genome_build: "hg19"
+  mcds_file: "/path/to/reference_data/GSE130711_HCGN_HCHN_chrom100k.mcds"
+  cell_labels_csv: "/path/to/reference_data/cluster-labels-with-class.csv"
   cell_id_column: "Cell ID"
   cell_type_column: "MajorClass"
   feature_set: "chrom100k"
@@ -38,8 +62,8 @@ training:
   threads: 8
 
 external_validation:
-  mcds_file: "/home/nedae/scratch/gtm_results/May2026/snmC-seq_and_snmC-seq2.GEO.mcds"
-  cell_labels_csv: "/home/nedae/scratch/gtm_results/May2026/cluster-labels.csv"
+  mcds_file: "/path/to/reference_data/snmC-seq_and_snmC-seq2.GEO.mcds"
+  cell_labels_csv: "/path/to/reference_data/cluster-labels.csv"
   cell_id_column: "Cell ID"
   cell_type_column: "MajorType"
   methylation_context: "HCGN"
@@ -69,12 +93,12 @@ validation:
   minimum_bin_coverage: 10
 
 bulk:
-  raw_cytosines_dir: "/home/nedae/scratch/gtm_results/May2026/cytosines"
-  raw_methylated_dir: "/home/nedae/scratch/gtm_results/May2026/c-meth"
-  raw_coverage_dir: "/home/nedae/scratch/gtm_results/May2026/c-total"
-  source_cache_dir: "/home/nedae/scratch/Thesis/results/04_bulk/raw_cache"
-  source_feature_alignment_tsv: "/home/nedae/scratch/Thesis/results/01_reference/selected/features_bin_only.tsv"
-  sample_metadata_csv: "/home/nedae/scratch/gtm_results/May2026/bulk_sample_metadata_clean.csv"
+  raw_cytosines_dir: "/path/to/bulk_data/cytosines"
+  raw_methylated_dir: "/path/to/bulk_data/c-meth"
+  raw_coverage_dir: "/path/to/bulk_data/c-total"
+  source_cache_dir: "/path/to/project/results/04_bulk/raw_cache"
+  source_feature_alignment_tsv: "/path/to/project/results/01_reference/selected/features_bin_only.tsv"
+  sample_metadata_csv: "/path/to/bulk_data/bulk_sample_metadata_clean.csv"
   sample_id_column: "sample_id"
   expected_samples_after_exclusion: 27
   chunk_size: 1000000
@@ -127,7 +151,7 @@ hormone:
   receptor_peak_genome_build: "UNVERIFIED"
   allow_unverified_genome_builds: false
   genome_fasta: "/cvmfs/ref.mugqic/genomes/species/Homo_sapiens.GRCh38/genome/Homo_sapiens.GRCh38.fa"
-  motif_dir: "/home/nedae/scratch/Thesis/resources/jaspar_hormone_receptors"
+  motif_dir: "/path/to/project/resources/jaspar_hormone_receptors"
   top_reconstructed_features_per_cell_type: 100
   motif_relative_score: 0.85
   motif_pseudocount: 0.8
@@ -149,13 +173,13 @@ hormone:
     - "Estrone"
     - "Progesterone"
   external_cpg_files:
-    M: "/home/nedae/scratch/gtm_results/May2026/110526/bulk/snm3c_bidir_perct500_p40_from_50526/hormone_overlap/CpG_M_AgeDMR_nominal_significant_hormone_related_CpGs_24Apr2026(with_annotation).csv"
-    F: "/home/nedae/scratch/gtm_results/May2026/110526/bulk/snm3c_bidir_perct500_p40_from_50526/hormone_overlap/CpG_F_AgeDMR_nominal_significant_hormone_related_CpGs_24Apr2026(CpG_F_AgeDMR_Trajectory_CpGbeta).csv"
-  receptor_peak_dir: "/home/nedae/scratch/gtm_results/May2026/110526/bulk/snm3c_bidir_perct500_p40_from_50526/hormone_overlap/receptor_peaks"
+    M: "/path/to/hormone_resources/CpG_M_AgeDMR_hormone_related_CpGs.csv"
+    F: "/path/to/hormone_resources/CpG_F_AgeDMR_hormone_related_CpGs.csv"
+  receptor_peak_dir: "/path/to/hormone_resources/receptor_peaks"
   receptor_map:
     Testosterone: ["AR"]
     DHEA: ["AR"]
     Cortisol: ["NR3C1"]
     Estradiol: ["ESR1", "ESR2"]
-    Estrone: ["ESR1", "ESR2"]
     Progesterone: ["PGR"]
+    Estrone: ["ESR1", "ESR2"]
